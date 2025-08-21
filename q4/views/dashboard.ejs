@@ -1,0 +1,29 @@
+<h2>Dashboard</h2>
+<a href="/add">Add Employee</a>  
+
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr>
+      <th>Employee ID</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Salary</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% employees.forEach(e => { %>
+      <tr>
+        <td><%= e.empid %></td>
+        <td><%= e.name %></td>
+        <td><%= e.email %></td>
+        <td>$<%= e.salary %></td>
+        <td>
+          <a href="/delete/<%= e._id %>" onclick="return confirm('Are you sure?')">Delete</a>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<a href="/logout">Logout</a>

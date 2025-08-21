@@ -1,0 +1,79 @@
+<h2>Employee Login</h2>
+<input id="empid" placeholder="Employee ID"><br>
+<input id="password" type="password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+
+<div id="content"></div>
+
+<script>
+let token = "";
+
+function login() {
+  fetch("/employee/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      empid: document.getElementById("empid").value,
+      password: document.getElementById("password").value
+    })
+  }).then(res => res.json()).then(data => {
+    if(data.token){
+      token = data.token;
+      loadProfile();
+    } else {
+      alert(data.error);
+    }
+  });
+}
+
+function loadProfile() {
+  fetch("/employee/profile", {
+    headers: { "Authorization": token }
+  }).then(res => res.json()).then(emp => {
+    document.getElementById("content").innerHTML = `
+      <h3>Welcome ${emp.name}</h3>
+      <p>Email: ${emp.email}</p>
+      <p>Salary: ${emp.salary}</p>
+      <button onclick="leaveForm()">Apply Leave</button>
+      <button onclick="viewLeaves()">View Leaves</button>
+      <button onclick="logout()">Logout</button>
+    `;
+  });
+}
+
+function leaveForm() {
+  document.getElementById("content").innerHTML += `
+    <h3>Apply Leave</h3>
+    <input id="date" type="date"><br>
+    <input id="reason" placeholder="Reason"><br>
+    <button onclick="applyLeave()">Submit</button>
+  `;
+}
+
+function applyLeave() {
+  fetch("/employee/leave", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": token },
+    body: JSON.stringify({
+      date: document.getElementById("date").value,
+      reason: document.getElementById("reason").value
+    })
+  }).then(res => res.json()).then(d => alert(d.message));
+}
+
+function viewLeaves() {
+  fetch("/employee/leaves", {
+    headers: { "Authorization": token }
+  }).then(res => res.json()).then(leaves => {
+    let list = "<h3>Your Leaves</h3><ul>";
+    leaves.forEach(l => list += `<li>${l.date} - ${l.reason} - ${l.grant}</li>`);
+    list += "</ul>";
+    document.getElementById("content").innerHTML += list;
+  });
+}
+
+function logout(){
+  token="";
+  document.getElementById("content").innerHTML = "<h3>Logged out</h3>";
+}
+</script>

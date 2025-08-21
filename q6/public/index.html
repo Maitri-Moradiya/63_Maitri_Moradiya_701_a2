@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+</head>
+<body>
+  <h1>Weather App</h1>
+  <input type="text" id="city" placeholder="Enter city" />
+  <br>
+  <br>
+  <button id="getWeather">Get Weather</button>
+  <p id="weather"></p>
+
+  <script>
+    const button = document.getElementById("getWeather");
+    const cityInput = document.getElementById("city");
+    const weatherEl = document.getElementById("weather");
+
+    button.addEventListener("click", async () => {
+      const city = cityInput.value.trim();
+      if (!city) return alert("Enter a city name");
+
+      try {
+        const res = await fetch(`/api/weather/${city}`);
+        const data = await res.json();
+
+        if (data.error) {
+          weatherEl.innerText = data.error;
+        } else {
+          weatherEl.innerText = `Weather in ${data.name}: ${data.weather[0].description}, Temp: ${data.main.temp}°C`;
+        }
+      } catch (err) {
+        weatherEl.innerText = "Failed to fetch weather";
+      }
+    });
+  </script>
+</body>
+</html>
